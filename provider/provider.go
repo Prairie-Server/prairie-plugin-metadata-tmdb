@@ -10,9 +10,10 @@ import (
 	"time"
 	"unicode"
 
+	"golang.org/x/text/unicode/norm"
+
 	"github.com/prairie-server/prairie-plugin-metadata-tmdb/metadata"
 	"github.com/prairie-server/prairie-plugin-metadata-tmdb/models"
-	"golang.org/x/text/unicode/norm"
 )
 
 const defaultTMDBLanguage = "en-US"
@@ -137,7 +138,7 @@ type Provider struct {
 // api_key setting replaces it through SetAPIKey.
 func NewProvider() *Provider {
 	apiKey := strings.TrimSpace(os.Getenv("TMDB_API_KEY"))
-	return &Provider{client: NewClient(apiKey, 40)}
+	return NewProviderWithClient(NewClient(apiKey, 40))
 }
 
 // NewProviderWithClient creates a TMDB provider with a pre-configured client.
@@ -753,14 +754,17 @@ func (p *Provider) GetSeasons(ctx context.Context, req metadata.SeasonsRequest) 
 	if tmdbID == "" {
 		return nil, nil
 	}
-	if err := p.client.loadConfiguration(ctx); err != nil {
-		return nil, fmt.Errorf("tmdb: load config: %w", err)
-	}
 	id, err := strconv.Atoi(tmdbID)
 	if err != nil {
 		return nil, fmt.Errorf("tmdb: invalid TMDB ID: %w", err)
 	}
+	if !isDefaultOrdering(req.Ordering) {
+		return p.getOrderedSeasons(ctx, id, req)
+	}
 
+	if err := p.client.loadConfiguration(ctx); err != nil {
+		return nil, fmt.Errorf("tmdb: load config: %w", err)
+	}
 	lang := tmdbLanguage(req.Language)
 	tv, err := p.client.GetTV(ctx, id, lang)
 	if err != nil {
@@ -785,14 +789,17 @@ func (p *Provider) GetEpisodes(ctx context.Context, req metadata.EpisodesRequest
 	if tmdbID == "" {
 		return nil, nil
 	}
-	if err := p.client.loadConfiguration(ctx); err != nil {
-		return nil, fmt.Errorf("tmdb: load config: %w", err)
-	}
 	id, err := strconv.Atoi(tmdbID)
 	if err != nil {
 		return nil, fmt.Errorf("tmdb: invalid TMDB ID: %w", err)
 	}
+	if !isDefaultOrdering(req.Ordering) {
+		return p.getOrderedEpisodes(ctx, id, req)
+	}
 
+	if err := p.client.loadConfiguration(ctx); err != nil {
+		return nil, fmt.Errorf("tmdb: load config: %w", err)
+	}
 	lang := tmdbLanguage(req.Language)
 	season, err := p.client.GetSeason(ctx, id, req.SeasonNumber, lang)
 	if err != nil {
