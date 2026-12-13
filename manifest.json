@@ -1,6 +1,6 @@
 {
   "plugin_id": "prairie.tmdb",
-  "version": "1.2.31",
+  "version": "1.2.32",
   "checksum": "__CHECKSUM__",
   "prairie_api_version": "v1",
   "presentation": {
@@ -50,7 +50,8 @@
           "series": 3,
           "season": 3,
           "episode": 3
-        }
+        },
+        "episode_orders": true
       }
     },
     {
