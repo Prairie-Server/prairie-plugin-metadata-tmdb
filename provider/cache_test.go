@@ -14,8 +14,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/prairie-server/prairie-plugin-metadata-tmdb/metadata"
 	"golang.org/x/time/rate"
+
+	"github.com/prairie-server/prairie-plugin-metadata-tmdb/metadata"
 )
 
 const testWaitTimeout = 5 * time.Second

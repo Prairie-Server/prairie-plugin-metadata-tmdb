@@ -10,9 +10,10 @@ import (
 	"time"
 	"unicode"
 
+	"golang.org/x/text/unicode/norm"
+
 	"github.com/prairie-server/prairie-plugin-metadata-tmdb/metadata"
 	"github.com/prairie-server/prairie-plugin-metadata-tmdb/models"
-	"golang.org/x/text/unicode/norm"
 )
 
 const defaultTMDBLanguage = "en-US"
